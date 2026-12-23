@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Percorso LearningApps — Animali in tedesco</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .student-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .student-bar input {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.9rem;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.secondary:hover { background: #cbd5e1; }
+    button.ok { background: var(--ok); }
+    button.warn { background: var(--warn); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .container { max-width: 1180px; margin: 18px auto; padding: 0 16px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab.locked { opacity: 0.55; }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .panel.active { display: block; }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: var(--primary);
+    }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.danger { background: #fee2e2; color: #991b1b; }
+
+    .frame-wrap {
+      width: 100%;
+      height: 580px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+    }
+    iframe { width: 100%; height: 100%; border: 0; }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    th { background: #f8fafc; }
+
+    /* Modal Area Docente */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 20px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    input[type="number"], input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    @media print {
+      header, .tabs, .controls, .no-print { display: none !important; }
+      body { background: #fff; }
+      .panel { display: block !important; border: 0; box-shadow: none; }
+      #panel-0, #panel-1, #panel-2, #panel-3 { display: none !important; }
+      #panel-4 { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Percorso LearningApps</div>
+    <div class="student-bar">
+      <input id="inpNome" type="text" placeholder="Nome" />
+      <input id="inpCognome" type="text" placeholder="Cognome" />
+      <input id="inpClasse" type="text" placeholder="Classe" style="width:90px" />
+      <button id="btnDocente" class="secondary" type="button">Area Docente</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs" id="tabsBar"></div>
+    <div id="panelsContainer"></div>
+  </div>
+
+  <!-- Modal Area Docente -->
+  <div class="modal-backdrop" id="docModal">
+    <div class="modal">
+      <div id="docLoginView">
+        <h3>Accesso Area Docente</h3>
+        <label for="docPass">Password</label>
+        <input id="docPass" type="password" placeholder="Inserisci password" />
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button id="btnDocLogin" type="button">Entra</button>
+          <button class="secondary" onclick="closeDocModal()" type="button">Annulla</button>
+        </div>
+        <p id="docErr" style="color:var(--danger); font-size:0.85rem;"></p>
+      </div>
+
+      <div id="docSettingsView" style="display:none;">
+        <h3>Impostazioni Area Docente</h3>
+        <div style="margin-bottom:14px;">
+          <label for="navMode">Modalità di navigazione</label>
+          <select id="navMode">
+            <option value="sequential">Obbligatoria (Scheda 2 → 3 → 4, vincolata al superamento)</option>
+            <option value="free">Libera (l'alunno decide autonomamente quale scheda risolvere)</option>
+          </select>
+        </div>
+
+        <div id="exerciseSettingsList"></div>
+
+        <div style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
+          <button class="ok" id="btnSaveSettings" type="button">Salva impostazioni</button>
+          <button class="secondary" onclick="closeDocModal()" type="button">Chiudi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DOC_PASSWORD = "doc2026";
+    const STORAGE_KEY = "learningapps_perc_2026_v1";
+
+    const DEFAULT_STATE = {
+      navMode: "sequential", // 'sequential' | 'free'
+      sessionNumber: 1,
+      history: [], // storico di tutte le sessioni (per "Gioca di nuovo")
+      exercises: [
+        {
+          id: 0,
+          title: "Scheda 1 — Tiere = Animali",
+          url: "https://LearningApps.org/show?id=prryz4h2a26&fullscreen=1",
+          timerSec: 0, // 0 = non timer
+          completed: false,
+          score: null,
+          attempts: 0,
+          elapsedSec: 0,
+          status: "In attesa"
+        },
+        {
+          id: 1,
+          title: "Scheda 2 — Animali in tedesco 2",
+          url: "https://LearningApps.org/show?id=p1jm1c4kj26&fullscreen=1",
+          timerSec: 0,
+          completed: false,
+          score: null,
+          attempts: 0,
+          elapsedSec: 0,
+          status: "In attesa"
+        },
+        {
+          id: 2,
+          title: "Scheda 3 — Cruciverba animali in tedesco",
+          url: "https://LearningApps.org/show?id=p6zkdbxc526&fullscreen=1",
+          timerSec: 0,
+          completed: false,
+          score: null,
+          attempts: 0,
+          elapsedSec: 0,
+          status: "In attesa"
+        },
+        {
+          id: 3,
+          title: "Scheda 4 — Esercizio extra / Verifica",
+          url: "https://LearningApps.org/show?id=prryz4h2a26&fullscreen=1",
+          timerSec: 0,
+          completed: false,
+          score: null,
+          attempts: 0,
+          elapsedSec: 0,
+          status: "In attesa"
+        }
+      ]
+    };
+
+    let state = loadState();
+    let activeTab = 0;
+    let timerIntervals = {};
+    let remainingTimers = {};
+    let mustExportBeforeClose = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function canAccessTab(index) {
+      if (index === 4) return true; // Report sempre raggiungibile (e automatico su scadenza/fine)
+      if (state.navMode === "free") return true;
+      if (index === 0) return true;
+      // Vincolo sequenziale: per accedere a index > 0 deve essere completato index - 1
+      return state.exercises[index - 1].completed;
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderPanels();
+    }
+
+    function renderTabs() {
+      const tabsBar = document.getElementById("tabsBar");
+      tabsBar.innerHTML = "";
+
+      const labels = [
+        ...state.exercises.map((e, i) => `${i + 1}. ${e.title.replace(/^Scheda \d+\s*—\s*/, "")}`),
+        "5. Report"
+      ];
+
+      labels.forEach((label, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const unlocked = canAccessTab(idx);
+        btn.className = `tab ${activeTab === idx ? "active" : ""} ${!unlocked ? "locked" : ""}`;
+        btn.textContent = label + (idx < 4 && state.exercises[idx].completed ? " ✓" : "");
+        btn.onclick = () => {
+          if (!unlocked) {
+            alert("Completa prima la scheda precedente per sbloccare questa scheda.");
+            return;
+          }
+          switchTab(idx);
+        };
+        tabsBar.appendChild(btn);
+      });
+    }
+
+    function renderPanels() {
+      const container = document.getElementById("panelsContainer");
+      container.innerHTML = "";
+
+      state.exercises.forEach((ex, idx) => {
+        const panel = document.createElement("div");
+        panel.id = `panel-${idx}`;
+        panel.className = `panel ${activeTab === idx ? "active" : ""}`;
+
+        const timerLabel = ex.timerSec > 0
+          ? `Timer: <span id="timer-${idx}">${formatTime(remainingTimers[idx] ?? ex.timerSec)}</span>`
+          : "Timer: disattivato (0)";
+
+        panel.innerHTML = `
+          <div class="meta-row">
+            <div>
+              <h2 style="margin:0 0 4px 0;">${ex.title}</h2>
+              <span class="badge ${ex.completed ? "ok" : ""}" id="status-${idx}">${ex.status}</span>
+              <span class="badge" style="margin-left:6px;">Tentativi: <span id="attempts-${idx}">${ex.attempts}</span></span>
+            </div>
+            <div class="badge" id="timerBadge-${idx}">${timerLabel}</div>
+          </div>
+
+          <div class="frame-wrap">
+            <iframe id="frame-${idx}" src="${ex.url}" allow="fullscreen"></iframe>
+          </div>
+
+          <div class="controls">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="ok" onclick="markCompleted(${idx}, 100)">Conferma esercizio superato</button>
+              <button type="button" class="secondary" onclick="retryExercise(${idx})">Riprova esercizio</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${idx < 3
+                ? `<button type="button" onclick="goNextExercise(${idx})">Vai alla scheda successiva →</button>`
+                : `<button type="button" class="warn" onclick="switchTab(4)">Vai al Report finale →</button>`
+              }
+            </div>
+          </div>
+        `;
+        container.appendChild(panel);
+      });
+
+      // 5a scheda: Report
+      const repPanel = document.createElement("div");
+      repPanel.id = "panel-4";
+      repPanel.className = `panel ${activeTab === 4 ? "active" : ""}`;
+      repPanel.innerHTML = buildReportHTML();
+      container.appendChild(repPanel);
+    }
+
+    function switchTab(idx) {
+      if (!canAccessTab(idx)) return;
+      stopAllTimers();
+      activeTab = idx;
+      renderAll();
+      if (idx < 4) {
+        startExerciseTimer(idx);
+      }
+    }
+
+    function startExerciseTimer(idx) {
+      const ex = state.exercises[idx];
+      if (!ex || ex.completed) return;
+
+      if (ex.timerSec > 0) {
+        if (remainingTimers[idx] == null) remainingTimers[idx] = ex.timerSec;
+      }
+
+      timerIntervals[idx] = setInterval(() => {
+        ex.elapsedSec += 1;
+
+        if (ex.timerSec > 0) {
+          remainingTimers[idx] -= 1;
+          const el = document.getElementById(`timer-${idx}`);
+          if (el) el.textContent = formatTime(Math.max(0, remainingTimers[idx]));
+
+          if (remainingTimers[idx] <= 0) {
+            clearInterval(timerIntervals[idx]);
+            ex.status = "Tempo scaduto (non superato)";
+            ex.completed = false;
+            saveState();
+            alert("Tempo scaduto! L'esercizio non è superato: verrai portato alla scheda Report.");
+            switchTab(4);
+          }
+        }
+      }, 1000);
+    }
+
+    function stopAllTimers() {
+      Object.values(timerIntervals).forEach(clearInterval);
+      timerIntervals = {};
+    }
+
+    function markCompleted(idx, score) {
+      const ex = state.exercises[idx];
+      ex.attempts = Math.max(1, ex.attempts);
+      ex.completed = true;
+      ex.score = score ?? 100;
+      ex.status = `Superato (${ex.score}%)`;
+      stopAllTimers();
+      saveState();
+      renderAll();
+    }
+
+    function retryExercise(idx) {
+      const ex = state.exercises[idx];
+      ex.attempts += 1;
+      ex.completed = false;
+      ex.status = "In corso";
+      remainingTimers[idx] = ex.timerSec;
+      const frame = document.getElementById(`frame-${idx}`);
+      if (frame) frame.src = ex.url;
+      saveState();
+      renderAll();
+      startExerciseTimer(idx);
+    }
+
+    function goNextExercise(idx) {
+      const ex = state.exercises[idx];
+      if (state.navMode === "sequential" && !ex.completed) {
+        alert("Devi superare questo esercizio prima di passare alla scheda successiva.");
+        return;
+      }
+      switchTab(idx + 1);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function getStudentInfo() {
+      return {
+        nome: document.getElementById("inpNome").value.trim() || "-",
+        cognome: document.getElementById("inpCognome").value.trim() || "-",
+        classe: document.getElementById("inpClasse").value.trim() || "-",
+        data: new Date().toLocaleString("it-IT")
+      };
+    }
+
+    function buildReportHTML() {
+      const st = getStudentInfo();
+      const currentRows = state.exercises.map((e, i) => `
+        <tr>
+          <td>Sessione ${state.sessionNumber} — Scheda ${i + 1}</td>
+          <td>${e.title}</td>
+          <td>${e.status} (${e.score ?? 0}%)</td>
+          <td>${e.attempts}</td>
+          <td>${formatTime(e.elapsedSec)}</td>
+        </tr>
+      `).join("");
+
+      const historyRows = state.history.map(h => `
+        <tr>
+          <td>Sessione ${h.sessionNumber} (${h.data})</td>
+          <td>${h.title}</td>
+          <td>${h.status} (${h.score ?? 0}%)</td>
+          <td>${h.attempts}</td>
+          <td>${formatTime(h.elapsedSec)}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <h2>Report finale — Obbligatorio</h2>
+        <p><strong>Alunno:</strong> ${st.cognome} ${st.nome} &nbsp;|&nbsp; <strong>Classe:</strong> ${st.classe} &nbsp;|&nbsp; <strong>Data:</strong> ${st.data}</p>
+
+        <h3>Sessione corrente</h3>
+        <table>
+          <thead>
+            <tr><th>Sessione</th><th>Esercizio</th><th>Risultato</th><th>Tentativi</th><th>Tempo</th></tr>
+          </thead>
+          <tbody>${currentRows}</tbody>
+        </table>
+
+        ${state.history.length ? `
+          <h3 style="margin-top:18px;">Storico sessioni precedenti</h3>
+          <table>
+            <thead>
+              <tr><th>Sessione</th><th>Esercizio</th><th>Risultato</th><th>Tentativi</th><th>Tempo</th></tr>
+            </thead>
+            <tbody>${historyRows}</tbody>
+          </table>
+        ` : ""}
+
+        <div class="controls no-print" style="margin-top:18px;">
+          <button type="button" class="ok" onclick="downloadReportPdf()">Stampa / Scarica Report (PDF)</button>
+          <button type="button" class="warn" onclick="playAgain()">Gioca di nuovo (salva sessione e stampa report)</button>
+        </div>
+      `;
+    }
+
+    function downloadReportPdf() {
+      mustExportBeforeClose = false;
+      window.print();
+    }
+
+    function playAgain() {
+      const st = getStudentInfo();
+      state.exercises.forEach(e => {
+        state.history.push({
+          sessionNumber: state.sessionNumber,
+          data: st.data,
+          title: e.title,
+          status: e.status,
+          score: e.score,
+          attempts: e.attempts,
+          elapsedSec: e.elapsedSec
+        });
+        e.completed = false;
+        e.score = null;
+        e.attempts = 0;
+        e.elapsedSec = 0;
+        e.status = "In attesa";
+      });
+      state.sessionNumber += 1;
+      remainingTimers = {};
+      saveState();
+      switchTab(4);
+      setTimeout(() => window.print(), 250);
+    }
+
+    // Ascolto messaggi LearningApps (come negli index.html forniti)
+    window.addEventListener("message", (e) => {
+      const parts = typeof e.data === "string" ? e.data.split("|") : [""];
+      if (parts[0] === "AppSolved" || parts[0] === "AppChecked") {
+        const score = parseInt(parts[2] ?? parts[parts.length - 2], 10);
+        const safeScore = Number.isFinite(score) ? score : 100;
+        if (activeTab < 4) {
+          state.exercises[activeTab].attempts += 1;
+          markCompleted(activeTab, safeScore);
+        }
+      }
+    });
+
+    // Obbligo report prima della chiusura del browser
+    window.addEventListener("beforeunload", (e) => {
+      if (mustExportBeforeClose) {
+        switchTab(4);
+        e.preventDefault();
+        e.returnValue = "Prima di chiudere il browser devi stampare/scaricare il report in PDF.";
+      }
+    });
+
+    // Area Docente
+    const docModal = document.getElementById("docModal");
+    document.getElementById("btnDocente").onclick = () => {
+      document.getElementById("docLoginView").style.display = "block";
+      document.getElementById("docSettingsView").style.display = "none";
+      document.getElementById("docPass").value = "";
+      document.getElementById("docErr").textContent = "";
+      docModal.classList.add("open");
+    };
+
+    function closeDocModal() {
+      docModal.classList.remove("open");
+    }
+
+    document.getElementById("btnDocLogin").onclick = () => {
+      const pwd = document.getElementById("docPass").value;
+      if (pwd !== DOC_PASSWORD) {
+        document.getElementById("docErr").textContent = "Password non valida.";
+        return;
+      }
+      document.getElementById("docLoginView").style.display = "none";
+      document.getElementById("docSettingsView").style.display = "block";
+      document.getElementById("navMode").value = state.navMode;
+
+      const list = document.getElementById("exerciseSettingsList");
+      list.innerHTML = state.exercises.map((ex, i) => `
+        <div style="border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
+          <strong>${ex.title}</strong>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Timer (secondi, 0 = nessun timer)</label>
+              <input type="number" min="0" id="cfgTimer-${i}" value="${ex.timerSec}" />
+            </div>
+            <div>
+              <label>URL LearningApps</label>
+              <input type="text" id="cfgUrl-${i}" value="${ex.url}" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    document.getElementById("btnSaveSettings").onclick = () => {
+      state.navMode = document.getElementById("navMode").value;
+      state.exercises.forEach((ex, i) => {
+        const t = parseInt(document.getElementById(`cfgTimer-${i}`).value, 10);
+        ex.timerSec = Number.isFinite(t) && t >= 0 ? t : 0;
+        remainingTimers[i] = ex.timerSec;
+        const u = document.getElementById(`cfgUrl-${i}`).value.trim();
+        if (u) ex.url = u;
+      });
+      saveState();
+      closeDocModal();
+      renderAll();
+    };
+
+    // Avvio
+    renderAll();
+    startExerciseTimer(0);
+  </script>
+</body>
+</html>
